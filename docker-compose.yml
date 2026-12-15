@@ -1,0 +1,71 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-khataseal}
+      POSTGRES_USER: ${POSTGRES_USER:-khataseal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt: ["no-new-privileges:true"]
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-khataseal}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-khataseal}
+      KHATA_STATE_DIR: /state
+      KHATA_CA_PASSWORD: ${KHATA_CA_PASSWORD:?Set KHATA_CA_PASSWORD in .env}
+      KHATA_SECURE_COOKIES: "true"
+      KHATA_ORIGIN: https://localhost
+    volumes:
+      - ca_state:/state
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "alembic -c backend/alembic.ini upgrade head && exec uvicorn khata.main:app --host 0.0.0.0 --port 8000 --no-access-log"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+  web:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports: ["443:443", "80:80"]
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+  init-pki:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      KHATA_STATE_DIR: /state
+      KHATA_CA_PASSWORD: ${KHATA_CA_PASSWORD:?Set KHATA_CA_PASSWORD in .env}
+      KHATA_ROOT_KEY_PATH: /offline/root.key
+    volumes:
+      - ca_state:/state
+      - offline_root:/offline
+    command: ["python", "scripts/init_pki.py"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+volumes:
+  postgres_data:
+  ca_state:
+  offline_root:
+  caddy_data:
+  caddy_config:

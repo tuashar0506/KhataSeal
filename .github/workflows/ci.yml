@@ -1,0 +1,51 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+      - run: pip install uv==0.13.15
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+      - run: uv run ruff check backend verifier scripts
+      - run: uv run mypy backend/khata --ignore-missing-imports
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - run: npm install --global bun@1.4.5
+      - run: bun install --frozen-lockfile
+        working-directory: frontend
+      - run: bun run build && bun run test
+        working-directory: frontend
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: docker build -f docker/backend.Dockerfile -t khataseal-backend:test .
+      - run: docker build -f docker/frontend.Dockerfile -t khataseal-web:test .
+  dependencies-and-secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+      - run: pip install uv==0.13.15 pip-audit detect-secrets
+      - run: uv export --frozen --no-dev --no-hashes --format requirements-txt > /tmp/requirements.txt && pip-audit -r /tmp/requirements.txt
+      - run: detect-secrets scan --all-files --exclude-files '(uv.lock|bun.lock)' > /tmp/secrets.json && python scripts/check_secret_report.py /tmp/secrets.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - run: npm install --global bun@1.4.5 && cd frontend && bun install --frozen-lockfile && bun audit
