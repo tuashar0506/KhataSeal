@@ -1,0 +1,1 @@
+"""KhataSeal encrypted ledger service."""

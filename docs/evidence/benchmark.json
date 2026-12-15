@@ -1,0 +1,30 @@
+{
+  "environment": {
+    "platform": "Linux-6.12.111+deb13-amd64-x86_64-with-glibc2.41",
+    "python": "3.13.5",
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11375H @ 3.30GHz",
+    "machine": "x86_64",
+    "memory_limit": "unknown"
+  },
+  "hybrid_encrypt_two_wraps": {
+    "iterations": 25,
+    "median_ms": 0.4864,
+    "p95_ms": 0.5174
+  },
+  "hybrid_decrypt_one_recipient": {
+    "iterations": 25,
+    "median_ms": 1.9977,
+    "p95_ms": 2.2272
+  },
+  "sign": {
+    "iterations": 25,
+    "median_ms": 0.0719,
+    "p95_ms": 0.0974
+  },
+  "verify": {
+    "iterations": 25,
+    "median_ms": 0.1626,
+    "p95_ms": 0.1843
+  },
+  "limitations": "Same process, warm keys, no network/database/browser/CA cost. Not an application capacity test."
+}

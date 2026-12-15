@@ -1,0 +1,281 @@
+{
+  "environment": "isolated temporary SQLite databases and synthetic keys",
+  "exit_code": 0,
+  "tests": [
+    {
+      "name": "test_canonical_and_base64",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.001,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_signatures",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.008,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_hybrid_and_strict_schema",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.204,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_decryption_failures[ciphertext]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.004,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_decryption_failures[aad]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.004,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_decryption_failures[wrapped]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.003,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_decryption_failures[commitment]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.003,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_decryption_failures[wrong_key]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.102,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_invalid_signature[]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.001,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_invalid_signature[AA]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.001,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_invalid_signature[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA]",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.001,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_public_vector",
+      "objective": "Confidentiality, authenticated encryption, signatures and strict transcripts",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.002,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_pki_and_receipt",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.365,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_cross_process_revoke_and_renew",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.575,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_certificate_failures[account]",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.011,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_certificate_failures[usage]",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.01,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_certificate_failures[expiry]",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.009,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_certificate_failures[revoked]",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.013,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_certificate_failures[untrusted]",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.014,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_certificate_failures[critical_crl]",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.009,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_certificate_failures[stale_crl]",
+      "objective": "Trusted identity bindings, certificate usage/status and independent evidence",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.009,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_auth_csrf_expiry_revocation",
+      "objective": "Object authorization, CSRF, replay resistance and atomic ledger finalization",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.662,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_encrypted_approval_and_authorization",
+      "objective": "Object authorization, CSRF, replay resistance and atomic ledger finalization",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 1.429,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_tamper_revocation_stale_and_strict",
+      "objective": "Object authorization, CSRF, replay resistance and atomic ledger finalization",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 1.69,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_competing_approvals_consume_one_head",
+      "objective": "Object authorization, CSRF, replay resistance and atomic ledger finalization",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 1.574,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_configured_origin_and_security_view",
+      "objective": "Object authorization, CSRF, replay resistance and atomic ledger finalization",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 0.835,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_enrollment_bad_proof_and_reject_expiry",
+      "objective": "Object authorization, CSRF, replay resistance and atomic ledger finalization",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 5.792,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_real_world_usecase[grocery-entries0-expected_balances0]",
+      "objective": "Independent decryption, receipt verification and integer financial balances",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 2.196,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_real_world_usecase[wholesale-entries1-expected_balances1]",
+      "objective": "Independent decryption, receipt verification and integer financial balances",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 2.122,
+      "diagnostic": "No confidential fixture data included."
+    },
+    {
+      "name": "test_real_world_usecase[repair-entries2-expected_balances2]",
+      "objective": "Independent decryption, receipt verification and integer financial balances",
+      "expected": "All defensive assertions hold for synthetic fixtures.",
+      "observed": "Assertions passed.",
+      "pass": true,
+      "duration_seconds": 1.686,
+      "diagnostic": "No confidential fixture data included."
+    }
+  ],
+  "limitations": [
+    "CLI only; not an administrator browser laboratory.",
+    "Not all 28 requested laboratory scenarios are implemented.",
+    "No deployed PostgreSQL or TLS test is implied."
+  ]
+}

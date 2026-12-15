@@ -1,0 +1,47 @@
+{
+  "note": "Public synthetic verification fixture; private keys discarded. Payload is known but not independently decryptable.",
+  "signing_spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEnpNmvbdaERuKBcCS3raJZ7WA9lBtpjc8eXe9n9LODIxeZmxAAHPrd0QAWknFdtAxWyvtY34Y4aMWkHQgUAYb4w",
+  "encryption_spki": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAymLg3OxU2eIg7LFHvI_NN7Q8ZMvtXVRNSEB3pbYmptw8kj6LXLS1u33oGHei-GQFZWz5A0mkoaKMF-Qc_qKo_HBci0wOF-ru9ZfTdlOGnlzp7WJ36ZK2_H2F-fAgWiPgOpm7rFBIZK5Kd1nq5h8xLmYqGNJzQ0XGLHMwXnI_wsDIfF1xecGQwUhjlUIeHR1HrFxFCjvFnAR4Locop9UbY3jd58fRtevo-RgS3fOdvfAI7qzLRYvx6-k3tgukM5l1W-2Ju-hlZiZOJxP163yZPgm_cY3xa19lhQHraNLlD673qecpITz35QktFAPbTBZxCBwcJcVAm2dqVhlRlOsr-0VvVfUdw25G6-AU7mDpe5iUD0qQ2vxwWLCAWTqOuSLTvFjjBLDA4H9QHSqw-icy25DbagWxwt7hYWZXQsEXV-MgbbesNLbM5LyOttDCKql1OTf5D6YLO9fh5YJHUb2BNm-WEDKGBHWkZAR0tKZ6dEfxQtiVu7CPoswbdH0F2Y3nAgMBAAE",
+  "payload": {
+    "version": 1,
+    "kind": "credit",
+    "amount_paisa": 12345,
+    "description": "चाय / café",
+    "reverses": null
+  },
+  "payload_canonical": "{\"amount_paisa\":12345,\"description\":\"चाय / café\",\"kind\":\"credit\",\"reverses\":null,\"version\":1}",
+  "envelope": {
+    "version": 1,
+    "domain": "KhataSeal.transaction",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "ledger_id": "00000000-0000-4000-8000-000000000002",
+    "shopkeeper_id": "00000000-0000-4000-8000-000000000003",
+    "customer_id": "00000000-0000-4000-8000-000000000004",
+    "signing_certificates": {
+      "shopkeeper": "1",
+      "customer": "2"
+    },
+    "encryption_certificates": {
+      "shopkeeper": "3",
+      "customer": "4"
+    },
+    "sequence": 1,
+    "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "created_at": 1700000000,
+    "expires_at": 1700000900,
+    "nonce": "ZEJER9Gehpc0ckLn",
+    "ciphertext": "apHVhhgoo5bKPyoddVnV3YtsW8RpSIO1hba_x1HKPWRsUMDhfhnNHHWMs66vUnXWKZAnwoO8L-48QayMReSZGezehJE5_01buJ2RVUiTUMLm3DglKVWlPE2AEl2_DUOhLR2b4CmYCOVx_--DDY-p-7KJKsY",
+    "wrapped_keys": {
+      "shopkeeper": "BBQc2KXDDvG9ITFKANgxRHYiZ-DDNtpO6wr6hxznyTrfq_OW61qB75XAEbXvW6MIczLOYksiAJJKCd2xkOrKFhEy_9JP94rptV0YoXghqdGY2kxjsQ3hKfG2cTGOjJPyrYk0facQZykvAI2GolDcsNZ71xwXoGbSm3RprFcAvOhF-plpIPEWhRQ2ndzXsemUrUP7mbIAK7WdLT0mgiVHjAlhVpfXTxERMORiLkJVtQL_B9e220qW_wjf1fYDfAgToQUj-uJlrodbLiOAFmotfPj-oJ2Eecm05RNyB19dLcWXvv_binQmmrx_6V-TJx2bNQZ4q5rbjgW2_AtT2AZA8woFXGEua_evuFJLeFMPOn9BdFi7MbVHm76zYS65TMhKvbM78BH_7s6E_fLOCJisZ7FoSaA0kfs6lNpY-xfxqFTvPkv8p8QQsbY30Ql4LMgECo01gen3mAsV4ZaV_KRX4Er5bpRv2tAmWvK1STKlfxgzefJDvNVI9S5EAzI9_aCe",
+      "customer": "v_VCf9ofspOztecFCViIuXEwfaW5_sOLwDjOb4vr6iUHNAbDR487P2Ac-PN8aPgT1IM0KQFjbSL0QZnPq0zCAOECxImW7Gy7KSqEmVjCTOHacykE3xTEnZGhiQEMNNT2K0EXfQDeHGaO7atEYEtNH9FgXn4OGmKmO8yTgmmDPl8iGn0_cQk_WtitcCb9rXDO_7x5cohBDiYXY0xgmFjEPPArFEeancaawgL3jRSbqB45hvPMkV_Kvyius0YUrcfwMXUP9ahWHj6Pk7B4Ej9m96w0uRL-Kq_J1rVEWcDM8YyQJFBe9i54SAIWXW3qtzWjs9nZMpuTR3qYA7QpEzv8SHsAH9QXqbn9FtzEGkWlnUT8gkRqJMjUS62nOc_B4Ua4kuzJZCZycM1yTjy4zQA2O9k0ery_Mn84nShlWmVi49HETeIRviOgx-BnUCsbo0hJohvtwpYAAXM7aXpFHntZBKbhreOp7ZpjgetRoTGqDEbGN7LcvfAQkktadEXZ3qc_"
+    },
+    "key_commitment": "1949ecc10e8b8d5ce8968455fd258b0062c538616f1d028afb8308ded5ec0487"
+  },
+  "envelope_canonical": "{\"ciphertext\":\"apHVhhgoo5bKPyoddVnV3YtsW8RpSIO1hba_x1HKPWRsUMDhfhnNHHWMs66vUnXWKZAnwoO8L-48QayMReSZGezehJE5_01buJ2RVUiTUMLm3DglKVWlPE2AEl2_DUOhLR2b4CmYCOVx_--DDY-p-7KJKsY\",\"created_at\":1700000000,\"customer_id\":\"00000000-0000-4000-8000-000000000004\",\"domain\":\"KhataSeal.transaction\",\"encryption_certificates\":{\"customer\":\"4\",\"shopkeeper\":\"3\"},\"expires_at\":1700000900,\"id\":\"00000000-0000-4000-8000-000000000001\",\"key_commitment\":\"1949ecc10e8b8d5ce8968455fd258b0062c538616f1d028afb8308ded5ec0487\",\"ledger_id\":\"00000000-0000-4000-8000-000000000002\",\"nonce\":\"ZEJER9Gehpc0ckLn\",\"previous_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"sequence\":1,\"shopkeeper_id\":\"00000000-0000-4000-8000-000000000003\",\"signing_certificates\":{\"customer\":\"2\",\"shopkeeper\":\"1\"},\"version\":1,\"wrapped_keys\":{\"customer\":\"v_VCf9ofspOztecFCViIuXEwfaW5_sOLwDjOb4vr6iUHNAbDR487P2Ac-PN8aPgT1IM0KQFjbSL0QZnPq0zCAOECxImW7Gy7KSqEmVjCTOHacykE3xTEnZGhiQEMNNT2K0EXfQDeHGaO7atEYEtNH9FgXn4OGmKmO8yTgmmDPl8iGn0_cQk_WtitcCb9rXDO_7x5cohBDiYXY0xgmFjEPPArFEeancaawgL3jRSbqB45hvPMkV_Kvyius0YUrcfwMXUP9ahWHj6Pk7B4Ej9m96w0uRL-Kq_J1rVEWcDM8YyQJFBe9i54SAIWXW3qtzWjs9nZMpuTR3qYA7QpEzv8SHsAH9QXqbn9FtzEGkWlnUT8gkRqJMjUS62nOc_B4Ua4kuzJZCZycM1yTjy4zQA2O9k0ery_Mn84nShlWmVi49HETeIRviOgx-BnUCsbo0hJohvtwpYAAXM7aXpFHntZBKbhreOp7ZpjgetRoTGqDEbGN7LcvfAQkktadEXZ3qc_\",\"shopkeeper\":\"BBQc2KXDDvG9ITFKANgxRHYiZ-DDNtpO6wr6hxznyTrfq_OW61qB75XAEbXvW6MIczLOYksiAJJKCd2xkOrKFhEy_9JP94rptV0YoXghqdGY2kxjsQ3hKfG2cTGOjJPyrYk0facQZykvAI2GolDcsNZ71xwXoGbSm3RprFcAvOhF-plpIPEWhRQ2ndzXsemUrUP7mbIAK7WdLT0mgiVHjAlhVpfXTxERMORiLkJVtQL_B9e220qW_wjf1fYDfAgToQUj-uJlrodbLiOAFmotfPj-oJ2Eecm05RNyB19dLcWXvv_binQmmrx_6V-TJx2bNQZ4q5rbjgW2_AtT2AZA8woFXGEua_evuFJLeFMPOn9BdFi7MbVHm76zYS65TMhKvbM78BH_7s6E_fLOCJisZ7FoSaA0kfs6lNpY-xfxqFTvPkv8p8QQsbY30Ql4LMgECo01gen3mAsV4ZaV_KRX4Er5bpRv2tAmWvK1STKlfxgzefJDvNVI9S5EAzI9_aCe\"}}",
+  "aad_canonical": "{\"created_at\":1700000000,\"customer_id\":\"00000000-0000-4000-8000-000000000004\",\"domain\":\"KhataSeal.transaction\",\"encryption_certificates\":{\"customer\":\"4\",\"shopkeeper\":\"3\"},\"expires_at\":1700000900,\"id\":\"00000000-0000-4000-8000-000000000001\",\"ledger_id\":\"00000000-0000-4000-8000-000000000002\",\"previous_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"sequence\":1,\"shopkeeper_id\":\"00000000-0000-4000-8000-000000000003\",\"signing_certificates\":{\"customer\":\"2\",\"shopkeeper\":\"1\"},\"version\":1}",
+  "signatures": {
+    "shopkeeper": "neUJtmwERsnrGD0u1beQjV3MrLFXaxIB_44slabqdJJj6TdLhhCVj58BQJwbtcQkSjY02QYnEaM1pTbwzrnJaA",
+    "customer": "MBLB8w8Dtkbq1o1dCcy7_C3jHynZRntvt0ngzxZrBIy6l6t8tBeue3pUiproACL02odWWFgdscbJK5v3XqkLoQ"
+  },
+  "record_hash": "92b426c590daa9d5cacd49e78a666de527f7ecb7131b2d0a9478da1237ecaa5a"
+}
