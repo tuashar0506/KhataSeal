@@ -1,5 +1,38 @@
 # Backend validation evidence
 
+## Live-response transaction regression (latest validation)
+
+Fixed all DB dependencies and authenticated consumers to explicit FastAPI
+`scope="function"`: commit/rollback now completes before response transmission,
+rather than after the client can receive success and issue a dependent request.
+No application sleeps or retries were added.
+
+`backend/tests/test_live_api.py` starts real Uvicorn on an ephemeral TCP socket.
+httpx disables keepalive to force independent immediate follow-up connections.
+A test-only `before_commit` barrier proves that the challenge HTTP response stays
+unavailable until commit is released. It then exercises immediate register/me,
+shop/read, connection/read/accept/ledger, and five challenge/encryption-challenge
+chains. This regression is not covered merely by TestClient cleanup behavior.
+
+Latest commands after this fix:
+
+- `.venv/bin/pytest backend/tests -q`: exit 0, **28 passed**, 18.45s.
+- `PYTHONPATH=.:backend .venv/bin/pytest backend/tests tests -q`: exit 0,
+  **32 passed**, 21.57s, including root use-case tests.
+- `.venv/bin/ruff check backend/khata/app.py backend/tests/test_live_api.py`:
+  exit 0.
+- `/home/haddi/.local/bin/uv run mypy backend/khata --ignore-missing-imports`:
+  exit 0, seven files.
+
+Both passing suites retain the upstream TestClient deprecation warning.
+An initial `.venv/bin/pytest backend/tests tests -q` without root `PYTHONPATH`
+failed collection (root tests import `scripts` and `backend`); the explicit
+`PYTHONPATH=.:backend` command above corrected invocation without changing imports.
+The first new live-test run failed because its gate filtered `session.new`
+after the endpoint had flushed; the test-only gate was corrected to gate the
+isolated request's commit. Application function-scope changes were unchanged.
+The earlier coverage numbers below predate this regression fix.
+
 Executed 2026-12-15 in `/home/haddi/KhataSeal`, Linux, CPython 3.13.5,
 uv 0.13.15. These are local test results, not a production security assessment.
 

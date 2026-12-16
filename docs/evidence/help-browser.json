@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "public help navigation",
+    "Nepali help and document language",
+    "return to authentication",
+    "no external requests or CSP violations"
+  ],
+  "headings": {
+    "en": "Help & privacy",
+    "ne": "सहायता र गोपनीयता"
+  },
+  "javascript_errors": [],
+  "csp_violations": [],
+  "external_requests": []
+}

@@ -1,0 +1,11 @@
+{
+  "session_httponly": true,
+  "session_secure": true,
+  "session_samesite_strict": true,
+  "csrf_secure": true,
+  "csrf_readable_for_header": true,
+  "hsts_present": true,
+  "csp_present": true,
+  "no_store": true,
+  "nosniff": true
+}

@@ -51,8 +51,10 @@ root volume is mounted only by the initialization service, not the API. It is
 still on the same Docker host; this is separation from runtime, not hardware
 isolation. Extract and secure it offline using an operator-approved procedure.
 
-Caddy serves `https://localhost` using its local CA. Copy the public Caddy root
-certificate from `/data/caddy/pki/authorities/local/root.crt` in the web
+Caddy serves `https://localhost` using its local CA. Host ports are bound to
+loopback by default; exposing them requires a deliberate deployment change.
+Copy the public Caddy root certificate from
+`/data/caddy/pki/authorities/local/root.crt` in the web
 container and install it in the OS/browser development trust store after
 checking its fingerprint through a trusted local channel. For Debian:
 
@@ -67,6 +69,30 @@ curl --cacert caddy-local.crt https://localhost/api/health
 Do not use `curl -k`, disable browser certificate validation or confuse the
 Caddy TLS root with KhataSeal's transaction PKI root.
 
+### Non-Docker local HTTPS
+
+With Caddy 2 installed, a production frontend build can also be served on
+unprivileged local port 8443. Keep the ordinary loopback development service
+separate; this instance explicitly uses secure cookies and the HTTPS origin:
+
+```sh
+cd frontend && bun run build && cd ..
+set -a; . ./.env; set +a
+KHATA_SECURE_COOKIES=true KHATA_ORIGIN=https://localhost:8443 \
+  PYTHONPATH=backend uv run uvicorn khata.main:app \
+  --host 127.0.0.1 --port 8001 --no-access-log
+# Another terminal from repository root:
+XDG_DATA_HOME="$PWD/state/tls-data" XDG_CONFIG_HOME="$PWD/state/tls-config" \
+  caddy run --config Caddyfile.local --adapter caddyfile
+```
+
+Trust the development root at
+`state/tls-data/caddy/pki/authorities/local/root.crt` using the same verified
+trust-store process above (not KhataSeal's `state/ca/root.pem`). The exact
+handshake evidence for this local configuration is retained in
+`docs/evidence/tls-handshake.txt`; the negative trust test is
+`docs/evidence/tls-untrusted.txt`.
+
 ```sh
 openssl s_client -connect localhost:443 -servername localhost -tls1_3 \
   -CAfile caddy-local.crt -verify_return_error </dev/null
@@ -75,8 +101,9 @@ openssl s_client -connect localhost:443 -servername localhost -tls1_3 \
 Record actual TLS version, cipher, ephemeral group/key and verification result.
 TLS 1.3 and ephemeral key exchange establish live-session forward secrecy;
 RSA-encrypted historical records do not have archive forward secrecy.
-No application transaction is authorized using TLS early data. Caddy's
-configuration does not enable 0-RTT.
+No application transaction is authorized using TLS early data. The configuration
+restricts serving to HTTP/1.1 and HTTP/2 over TCP TLS; HTTP/3/QUIC is disabled and
+TLS early-data processing is not enabled.
 
 ## Operations
 
@@ -122,7 +149,10 @@ This repository does not claim that a restore drill has been performed.
 - 403: check cookie/CSRF and exact origin; do not disable CSRF to fix proxy config.
 - 409 stale head: reload, review and re-sign the new ledger reference.
 - No active device: enroll or import the correct encrypted key backup.
-- Stale CRL: renew status using the documented PKI operator command.
+- Stale CRL: after loading the correct private environment, run
+  `PYTHONPATH=backend uv run python scripts/renew_crl.py` (or
+  `docker compose exec backend python scripts/renew_crl.py`). This preserves all
+  revocations and does not require the offline root key.
 - Lost all keys: account login cannot decrypt history.
 - TLS failure: install the correct trusted local CA; never bypass verification.
 - GitHub push: run `gh auth login` yourself; do not put access tokens in files.

@@ -1,0 +1,8 @@
+{
+  "detector_unreviewed_findings": 0,
+  "reviewed_exact_findings": 31,
+  "reviewed_commits": 2,
+  "private_pem_and_common_token_pattern_matches": 0,
+  "staged_runtime_secrets_or_build_artifacts": 0,
+  "limitation": "Pattern/detector review is not a proof of absence of secrets."
+}

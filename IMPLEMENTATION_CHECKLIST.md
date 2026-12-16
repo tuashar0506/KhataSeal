@@ -1,16 +1,26 @@
 # Implementation and evidence checklist
 
-Statuses are provisional until commands and results appear in docs/EVIDENCE.md.
+Actual command evidence is in docs/EVIDENCE.md; full master scope is not complete.
 
-- [ ] Foundations: repository, dependency locks, persistence, auth, shell
-- [ ] Cryptography: private CA, possession proofs, strict envelopes, hybrid encryption
-- [ ] Workflows: accepted connections, dual approval, atomic linked ledger
-- [ ] Independent trust: receipts, standalone verifier, revocation, checkpoints
-- [ ] UX: brand, English/Nepali, appearance, keyboard/mobile, QR, keystore
-- [ ] Validation: backend, frontend, cross-runtime, browser workflow, tamper tests
-- [ ] Delivery: deployment files, threat model, coursework mapping, honest limitations
-- [ ] Run application and inspect health
-- [ ] Commit; inspect secrets; publish privately if authorized credentials exist
+- [x] New repository and dependency locks; SQLite schema migration
+- [x] Sessions, Argon2id, CSRF, object authorization and basic application shell
+- [x] Offline root / encrypted issuer, two-key possession and strict envelopes
+- [x] AES-GCM/RSA-OAEP, canonical P-256 signatures and cross-runtime vectors
+- [x] Accepted connections, credit/repayment, rejection and atomic linked ledger
+- [x] Independent receipt CLI and browser verification; revocation/CRL concurrency
+- [x] Browser encrypted keystore and genuine password-protected PKCS#12 demo
+- [x] Client-verified/decrypted integer balances and fail-closed business rules
+- [x] Original SVG branding, responsive interface, locale/theme persistence
+- [x] Backend/frontend/unit/mutation tests and actual HTTPS Chromium workflow
+- [x] Real TLS 1.3/X25519 handshake and invalid trust rejection
+- [x] Threat model, deployment files, user/report guides and coursework matrix
+- [x] Running local application and observed health
+- [x] Incremental local commits; runtime secrets excluded and scanner review
+- [ ] Full corrections/disputes, key recovery/rotation and administrator workflows
+- [ ] QR approval camera workflow and safe installable offline PWA
+- [ ] Complete Nepali localization/fluent review and full accessibility audit
+- [ ] PostgreSQL/Docker runtime, restore rehearsal and remote CI execution
+- [ ] Authenticated push to the owner-authorized tuashar0506/KhataSeal repository
 
 ## Verification plan
 

@@ -1,0 +1,24 @@
+import {describe,it,expect} from 'vitest'
+import {createInstance} from 'i18next'
+import {initializeI18n,resources} from './i18n'
+describe('English and Nepali interface parity',()=>{
+ it('has the same translation keys for both languages',()=>{
+  expect(Object.keys(resources.en.translation).sort()).toEqual(Object.keys(resources.ne.translation).sort())
+ })
+})
+describe('locale reload initialization',()=>{
+ it('restores stored Nepali before rendering and keeps html lang in sync',async()=>{
+  const values=new Map([['ks-language','ne']]),storage={getItem:(key:string)=>values.get(key)||null,setItem:(key:string,value:string)=>{values.set(key,value)}},doc={documentElement:{lang:'en'}}
+  const instance=createInstance()
+  await initializeI18n(instance,storage,doc)
+  expect(instance.resolvedLanguage).toBe('ne')
+  expect(doc.documentElement.lang).toBe('ne')
+  expect(values.get('ks-language')).toBe('ne')
+ })
+ it('normalizes unsupported saved locale values to English',async()=>{
+  const values=new Map([['ks-language','xx']]),storage={getItem:(key:string)=>values.get(key)||null,setItem:(key:string,value:string)=>{values.set(key,value)}},doc={documentElement:{lang:'ne'}}
+  await initializeI18n(createInstance(),storage,doc)
+  expect(doc.documentElement.lang).toBe('en')
+  expect(values.get('ks-language')).toBe('en')
+ })
+})

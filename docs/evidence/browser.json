@@ -1,0 +1,73 @@
+{
+  "tests": [
+    {
+      "name": "Register fictional shopkeeper",
+      "pass": true,
+      "duration_seconds": 0.899
+    },
+    {
+      "name": "Register fictional customer",
+      "pass": true,
+      "duration_seconds": 0.782
+    },
+    {
+      "name": "Browser key generation and two-key possession enrollment",
+      "pass": true,
+      "duration_seconds": 1.078
+    },
+    {
+      "name": "Browser key generation and two-key possession enrollment",
+      "pass": true,
+      "duration_seconds": 1.544
+    },
+    {
+      "name": "Explicit customer-shop connection acceptance",
+      "pass": true,
+      "duration_seconds": 0.706
+    },
+    {
+      "name": "Encrypted credit, explicit approval, two client-verified balances",
+      "pass": true,
+      "duration_seconds": 2.647
+    },
+    {
+      "name": "Customer rejection does not change verified balance",
+      "pass": true,
+      "duration_seconds": 1.758
+    },
+    {
+      "name": "Partial repayment and independently recomputed balances",
+      "pass": true,
+      "duration_seconds": 2.601
+    },
+    {
+      "name": "Repeated approved submission appends no duplicate record",
+      "pass": true,
+      "observed": {
+        "status": 200,
+        "sequence": 2,
+        "records": 2
+      }
+    },
+    {
+      "name": "Light/Dark/System, live OS response and language preference persistence",
+      "pass": true,
+      "duration_seconds": 1.01
+    },
+    {
+      "name": "Database-independent Python verification; changed ciphertext rejected",
+      "pass": true,
+      "duration_seconds": 0.701
+    },
+    {
+      "name": "Real receipt download and private local browser verification",
+      "pass": true,
+      "duration_seconds": 0.404
+    }
+  ],
+  "javascript_errors": [],
+  "limitations": [
+    "Not an exhaustive WCAG or browser compatibility audit.",
+    "Theme/language persistence verified separately."
+  ]
+}

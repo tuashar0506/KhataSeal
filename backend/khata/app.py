@@ -117,6 +117,8 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return response
 
     def db():
+        # Every consumer uses function scope: commit/rollback must finish before
+        # ASGI response-start, including on real sockets with immediate follow-ups.
         with factory() as session:
             try:
                 yield session
@@ -125,7 +127,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
                 session.rollback()
                 raise HTTPException(409, "conflict")
 
-    def current(request: Request, session=Depends(db)):
+    def current(request: Request, session=Depends(db, scope="function")):
         token = request.cookies.get("khata_session", "")
         auth = session.get(Session, hashlib.sha256(token.encode()).hexdigest())
         if not auth or auth.expires_at <= int(time.time()):
@@ -158,14 +160,14 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"status": "ok"}
 
     @app.post("/api/auth/register", status_code=201)
-    def register(body: Register, response: Response, session=Depends(db)):
+    def register(body: Register, response: Response, session=Depends(db, scope="function")):
         a = Account(email=body.email.lower(), display_name=body.display_name, role=body.role, password=hasher.hash(body.password))
         session.add(a)
         session.flush()
         return login_session(a, response, session)
 
     @app.post("/api/auth/login")
-    def login(body: Login, response: Response, session=Depends(db)):
+    def login(body: Login, response: Response, session=Depends(db, scope="function")):
         a = session.scalar(select(Account).where(Account.email == body.email.lower()))
         try:
             hasher.verify(a.password if a else dummy, body.password)
@@ -176,11 +178,11 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return login_session(a, response, session)
 
     @app.get("/api/auth/me")
-    def me(a=Depends(current)):
+    def me(a=Depends(current, scope="function")):
         return user(a)
 
     @app.post("/api/auth/logout")
-    def logout(request: Request, response: Response, a=Depends(current), session=Depends(db)):
+    def logout(request: Request, response: Response, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         session.delete(request.state.auth)
         audit(session, a.id, "session.logout")
         response.delete_cookie("khata_session", path="/")
@@ -188,17 +190,17 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"status": "logged out"}
 
     @app.get("/api/auth/sessions")
-    def sessions(a=Depends(current), session=Depends(db)):
+    def sessions(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         return [{"id": s.id, "expires_at": s.expires_at} for s in session.scalars(select(Session).where(Session.account_id == a.id))]
 
     @app.delete("/api/auth/sessions/{sid}")
-    def revoke_session(sid: str, a=Depends(current), session=Depends(db)):
+    def revoke_session(sid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         session.execute(delete(Session).where(Session.id == sid, Session.account_id == a.id))
         audit(session, a.id, "session.revoked")
         return {"status": "revoked"}
 
     @app.post("/api/shops", status_code=201)
-    def shop(body: Name, a=Depends(current), session=Depends(db)):
+    def shop(body: Name, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         if a.role != "shopkeeper":
             raise HTTPException(403, "shopkeeper required")
         s = Shop(owner_id=a.id, name=body.name)
@@ -207,7 +209,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"id": s.id, "owner_id": s.owner_id, "name": s.name}
 
     @app.get("/api/shops")
-    def shops(a=Depends(current), session=Depends(db)):
+    def shops(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         connected = select(Connection.shop_id).where(Connection.customer_id == a.id, Connection.state == "accepted")
         return [{"id": s.id, "owner_id": s.owner_id, "name": s.name} for s in session.scalars(select(Shop).where(or_(Shop.owner_id == a.id, Shop.id.in_(connected))))]
 
@@ -215,7 +217,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {k: getattr(c, k) for k in ("id", "shop_id", "shopkeeper_id", "customer_id", "state", "sequence", "head_hash")} | {"ledger_id": c.id}
 
     @app.post("/api/connections", status_code=201)
-    def connect(body: Connect, a=Depends(current), session=Depends(db)):
+    def connect(body: Connect, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         s = session.get(Shop, body.shop_id)
         customer = session.scalar(select(Account).where(Account.email == body.customer_email.lower(), Account.role == "customer"))
         if not s or s.owner_id != a.id:
@@ -231,11 +233,11 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return or_(Connection.shopkeeper_id == a.id, Connection.customer_id == a.id)
 
     @app.get("/api/connections")
-    def connections(a=Depends(current), session=Depends(db)):
+    def connections(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         return [connection_view(c) for c in session.scalars(select(Connection).where(visible(a)))]
 
     @app.post("/api/connections/{cid}/accept")
-    def accept(cid: str, a=Depends(current), session=Depends(db)):
+    def accept(cid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         c = session.get(Connection, cid)
         if not c or c.customer_id != a.id:
             raise HTTPException(404, "connection not found")
@@ -243,7 +245,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return connection_view(c)
 
     @app.get("/api/ledgers")
-    def ledgers(a=Depends(current), session=Depends(db)):
+    def ledgers(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         return [connection_view(c) for c in session.scalars(select(Connection).where(visible(a), Connection.state == "accepted"))]
 
     def get_ledger(lid, a, session):
@@ -263,7 +265,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return t, c
 
     @app.get("/api/ledgers/{lid}")
-    def ledger(lid: str, a=Depends(current), session=Depends(db)):
+    def ledger(lid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         c = get_ledger(lid, a, session)
         ts = list(session.scalars(select(Transaction).where(Transaction.ledger_id == lid)))
         records = [json.loads(t.receipt) for t in ts if t.receipt]
@@ -307,7 +309,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
             raise HTTPException(400, "invalid signature")
 
     @app.post("/api/transactions", status_code=201)
-    def submit(body: dict, a=Depends(current), session=Depends(db)):
+    def submit(body: dict, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         if set(body) != {"envelope", "signature"} or not isinstance(body["signature"], str):
             raise HTTPException(422, "invalid transaction request")
         try:
@@ -332,16 +334,16 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return tx_view(t)
 
     @app.get("/api/transactions")
-    def transactions(a=Depends(current), session=Depends(db)):
+    def transactions(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         ids = select(Connection.id).where(visible(a))
         return [tx_view(t) for t in session.scalars(select(Transaction).where(Transaction.ledger_id.in_(ids)))]
 
     @app.get("/api/transactions/{tid}")
-    def transaction(tid: str, a=Depends(current), session=Depends(db)):
+    def transaction(tid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         return tx_view(get_tx(tid, a, session)[0])
 
     @app.post("/api/transactions/{tid}/approve")
-    def approve(tid: str, body: Signature, a=Depends(current), session=Depends(db)):
+    def approve(tid: str, body: Signature, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         t, c = get_tx(tid, a, session)
         if a.id != c.customer_id:
             raise HTTPException(403, "customer required")
@@ -380,15 +382,15 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"id": tid, "state": state}
 
     @app.post("/api/transactions/{tid}/reject")
-    def reject(tid: str, a=Depends(current), session=Depends(db)):
+    def reject(tid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         return transition(tid, a, session, "rejected")
 
     @app.post("/api/transactions/{tid}/cancel")
-    def cancel(tid: str, a=Depends(current), session=Depends(db)):
+    def cancel(tid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         return transition(tid, a, session, "cancelled")
 
     @app.get("/api/transactions/{tid}/receipt")
-    def receipt(tid: str, a=Depends(current), session=Depends(db)):
+    def receipt(tid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         t, _ = get_tx(tid, a, session)
         if not t.receipt:
             raise HTTPException(409, "not finalized")
@@ -402,14 +404,14 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return ch
 
     @app.post("/api/enrollment/challenge")
-    def new_challenge(a=Depends(current), session=Depends(db)):
+    def new_challenge(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         ch = Challenge(account_id=a.id, challenge=crypto.b64url_encode(secrets.token_bytes(32)), expires_at=int(time.time()) + 300)
         session.add(ch)
         session.flush()
         return {"id": ch.id, "challenge": ch.challenge, "expires_at": ch.expires_at}
 
     @app.post("/api/enrollment/encryption-challenge")
-    def encryption_challenge(body: EncryptionChallenge, a=Depends(current), session=Depends(db)):
+    def encryption_challenge(body: EncryptionChallenge, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         ch = challenge(body.challenge_id, a, session)
         try:
             key = serialization.load_der_public_key(crypto.b64url_decode(body.encryption_spki))
@@ -423,7 +425,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"wrapped_challenge": crypto.b64url_encode(wrapped)}
 
     @app.post("/api/enrollment")
-    def enroll(body: Enrollment, a=Depends(current), session=Depends(db)):
+    def enroll(body: Enrollment, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         # Account-row no-op update serializes enrollment on both supported DBs.
         session.execute(update(Account).where(Account.id == a.id).values(display_name=a.display_name))
         ch = challenge(body.challenge_id, a, session)
@@ -451,7 +453,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"root_certificate": ca().root_certificate, "issuing_certificate": ca().issuing_certificate, "crl": ca().crl_pem()}
 
     @app.get("/api/directory/{aid}")
-    def directory(aid: str, a=Depends(current), session=Depends(db)):
+    def directory(aid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         other = session.get(Account, aid)
         if not other:
             raise HTTPException(404, "account not found")
@@ -464,7 +466,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"user": user(other), **result, **trust()}
 
     @app.post("/api/certificates/{serial}/revoke")
-    def revoke(serial: str, body: Revoke, a=Depends(current), session=Depends(db)):
+    def revoke(serial: str, body: Revoke, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         ch = challenge(body.challenge_id, a, session)
         cert = session.get(Certificate, serial)
         if not cert or cert.account_id != a.id:
@@ -486,7 +488,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         return {"status": "revoked"}
 
     @app.get("/api/security")
-    def security(a=Depends(current), session=Depends(db)):
+    def security(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         certs = list(session.scalars(select(Certificate).where(Certificate.account_id == a.id)))
         return {"devices": [{"name": c.device_name, "active": not c.revoked} for c in certs if c.purpose == "signing"],
                 "sessions": sessions(a, session),

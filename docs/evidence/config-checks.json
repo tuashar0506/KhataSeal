@@ -1,0 +1,18 @@
+{
+  "yaml_syntax": "valid",
+  "compose_services": [
+    "db",
+    "backend",
+    "web",
+    "init-pki"
+  ],
+  "ci_jobs": [
+    "backend",
+    "frontend",
+    "images",
+    "dependencies-and-secrets"
+  ],
+  "dockerfile_paths": "exist",
+  "web_ports_loopback": true,
+  "limitation": "Static inspection only; Docker and remote GitHub Actions were not executed."
+}

@@ -6,6 +6,9 @@ RUN bun install --frozen-lockfile
 COPY frontend ./
 RUN bun run build
 FROM caddy:2-alpine
+RUN addgroup -g 1000 khata && adduser -D -u 1000 -G khata khata \
+    && chown -R khata:khata /data /config
 COPY --from=build /app/dist /srv
 COPY Caddyfile /etc/caddy/Caddyfile
-EXPOSE 443 80
+USER khata
+EXPOSE 8443 8080

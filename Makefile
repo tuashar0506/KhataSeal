@@ -12,7 +12,7 @@ dev-api:
 dev-web:
 	cd frontend && bun run dev --host 127.0.0.1
 test:
-	uv run pytest -q
+	uv run pytest backend/tests tests -q
 	cd frontend && bun run test
 build:
 	cd frontend && bun run build

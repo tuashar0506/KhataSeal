@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="34" failures="0" errors="0" time="3.763998904">
+    <testsuite name="src/crypto.test.ts" timestamp="2026-12-16T17:09:16.256Z" hostname="debian" tests="14" failures="0" errors="0" skipped="0" time="2.440841002">
+        <testcase classname="src/crypto.test.ts" name="KhataSeal browser interoperability &gt; matches Python RFC 8785 payload and envelope byte-for-byte" time="0.004888384">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="KhataSeal browser interoperability &gt; verifies Python-generated raw P-256 signatures" time="0.0222873">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="KhataSeal browser interoperability &gt; matches the backend canonical record hash" time="0.001319288">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects noncanonical base64 YQ==" time="0.001953665">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects noncanonical base64 YR" time="0.000521327">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects noncanonical base64 a" time="0.000407157">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects noncanonical base64 +A" time="0.000403324">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects unsafe amount true" time="0.000659665">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects unsafe amount 1.1" time="0.00064666">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects unsafe amount 9007199254740992" time="0.000645256">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects unsafe amount 0" time="0.000323464">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; rejects extra envelope fields and invalid payload reversals" time="0.001192774">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; encrypts canonical payload and authenticates all fields" time="1.577146253">
+        </testcase>
+        <testcase classname="src/crypto.test.ts" name="Strict browser crypto &gt; authenticates keystore and enforces binary lengths" time="0.820921129">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/ledger.test.ts" timestamp="2026-12-16T17:09:16.264Z" hostname="debian" tests="4" failures="0" errors="0" skipped="0" time="0.086192199">
+        <testcase classname="src/ledger.test.ts" name="client balance decision rules &gt; formats every paisa exactly, including the safe-integer boundary" time="0.074476199">
+        </testcase>
+        <testcase classname="src/ledger.test.ts" name="client balance decision rules &gt; adds credit and reduces outstanding balance by repayment in integer paisa" time="0.003168615">
+        </testcase>
+        <testcase classname="src/ledger.test.ts" name="client balance decision rules &gt; refuses overpayment, reversals and unsafe totals" time="0.001301046">
+        </testcase>
+        <testcase classname="src/ledger.test.ts" name="client balance decision rules &gt; allows approval only at the exact current ledger sequence and head" time="0.003933317">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/locale.test.ts" timestamp="2026-12-16T17:09:16.268Z" hostname="debian" tests="3" failures="0" errors="0" skipped="0" time="0.021132309">
+        <testcase classname="src/locale.test.ts" name="English and Nepali interface parity &gt; has the same translation keys for both languages" time="0.006836844">
+        </testcase>
+        <testcase classname="src/locale.test.ts" name="locale reload initialization &gt; restores stored Nepali before rendering and keeps html lang in sync" time="0.001386795">
+        </testcase>
+        <testcase classname="src/locale.test.ts" name="locale reload initialization &gt; normalizes unsupported saved locale values to English" time="0.001509132">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/trust.test.ts" timestamp="2026-12-16T17:09:16.269Z" hostname="debian" tests="13" failures="0" errors="0" skipped="0" time="1.215833394">
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; validates account OID, chains, signed CRL, receipt and ledger" time="0.240465741">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects signature" time="0.044371608">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects ciphertext" time="0.024459418">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects root" time="0.004721008">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects serial" time="0.019779472">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects revoked" time="0.042097584">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects account" time="0.000826596">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects usage" time="0.012339234">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects head" time="0.070989883">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects sequence" time="0.001124196">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects stale CRL or expired cert after 8 days" time="0.025290653">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects stale CRL or expired cert after 400 days" time="0.01994301">
+        </testcase>
+        <testcase classname="src/trust.test.ts" name="Python PKI interoperability in WebCrypto &gt; rejects an untrusted anchor and an altered CRL signature" time="0.020733064">
+        </testcase>
+    </testsuite>
+</testsuites>
