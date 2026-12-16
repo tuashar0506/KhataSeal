@@ -214,6 +214,33 @@ No database/network/browser load-capacity claim follows from this microbenchmark
 | Coursework | Mapping, use cases, evidence and viva support supplied; full matrix not complete |
 | GitHub delivery | Requires successful authenticated push; see final delivery note |
 
+## Final delivery note — 2026-12-16
+
+Verified implementation commit: `6824060`
+(`Deliver verified browser encryption workflow, responsive UI and coursework evidence`).
+The working tree was clean after committing. Prior incremental commits are
+`6eea1ee` (foundation) and `8fd7538` (cryptographic backend).
+
+`git ls-remote origin` exited **0**. The actual push
+`GIT_TERMINAL_PROMPT=0 git push -u origin main` exited **128**:
+
+```text
+fatal: could not read Username for 'https://github.com': terminal prompts disabled
+```
+
+`gh auth status` confirms no authenticated GitHub host. **No code push succeeded.**
+The owner must authenticate outside source control:
+
+```sh
+cd /home/haddi/KhataSeal
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git
+```
+
+Do not paste tokens into chat or commit credentials. After authentication, push
+the existing verified `main` branch normally; do not force-push or replace
+unrelated remote history.
+
 Recommended next work: recoverability policy and key rotation, signed corrections
 and disputes, secure administrator workflows, full Nepali review/accessibility
 audit, isolated browser laboratory, safe QR/PWA implementation, then PostgreSQL,
