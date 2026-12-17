@@ -20,7 +20,7 @@ Actual command evidence is in docs/EVIDENCE.md; full master scope is not complet
 - [ ] QR approval camera workflow and safe installable offline PWA
 - [ ] Complete Nepali localization/fluent review and full accessibility audit
 - [ ] PostgreSQL/Docker runtime, restore rehearsal and remote CI execution
-- [ ] Authenticated push to the owner-authorized tuashar0506/KhataSeal repository
+- [x] Authenticated push to the owner-authorized public tuashar0506/KhataSeal repository; remote commit verified
 
 ## Verification plan
 

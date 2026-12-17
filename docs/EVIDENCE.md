@@ -1,5 +1,16 @@
 # Engineering delivery report
 
+## Publication update — 2026-12-17
+
+Code was successfully pushed to the public, owner-authorized repository:
+**https://github.com/tuashar0506/KhataSeal**.
+Local and remote `main` were verified at
+`0c6f85d4ee38dd659d65de17507028706ac53d88`.
+The documentation update recording this publication follows that commit.
+The authentication and workflow-scope blockers described below are historical
+and are now resolved. Publication does not imply remote CI passed or that the
+remaining master-specification features are complete.
+
 ## Scope and repository
 
 Working project: `/home/haddi/KhataSeal`.
@@ -212,9 +223,9 @@ No database/network/browser load-capacity claim follows from this microbenchmark
 | UX | Core responsive/theme/locale flows verified; full localization/accessibility scope incomplete |
 | Engineering | Backend/frontend/build checks verified; Docker/PostgreSQL/remote CI not executed |
 | Coursework | Mapping, use cases, evidence and viva support supplied; full matrix not complete |
-| GitHub delivery | Requires successful authenticated push; see final delivery note |
+| GitHub delivery | Public repository pushed successfully; remote commit verified |
 
-## Final delivery note — 2026-12-16
+## Historical delivery blocker — 2026-12-16 (resolved 2026-12-17)
 
 Verified implementation commit: `6824060`
 (`Deliver verified browser encryption workflow, responsive UI and coursework evidence`).

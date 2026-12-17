@@ -6,7 +6,7 @@ deployment results must not be inferred from configuration files.
 
 | Coursework requirement | Implementation location | Security mechanism | Relevant test | Demonstration evidence | Implementation status | Known limitations |
 |---|---|---|---|---|---|---|
-| Open-source cryptographic tool | LICENSE, backend/, frontend/, verifier/ | Apache-2.0 source license | Repository inspection | Local commits | Partially implemented | Remote publishing/accessibility not established |
+| Open-source cryptographic tool | LICENSE, backend/, frontend/, verifier/ | Apache-2.0 source license | Repository inspection | Public GitHub repository and verified remote commit | Implemented and verified | Prototype feature scope remains incomplete |
 | PKI | backend/khata/pki.py | Offline root and issuing CA | test_pki.py | backend.xml | Implemented and verified | Private synthetic enrollment; no legal identity |
 | Secure key generation | crypto.py, frontend/src/crypto.ts | Library CSPRNG, P-256/RSA-3072 | test_crypto.py, crypto.test.ts | Backend and frontend tests | Implemented and verified | Endpoint randomness/OS trusted |
 | Secure private key storage | frontend/src/crypto.ts | PBKDF2-SHA256 + AES-GCM IndexedDB backup | crypto.test.ts | Frontend unit evidence | Implemented and verified | Software keystore, no hardware isolation |
@@ -38,4 +38,4 @@ deployment results must not be inferred from configuration files.
 | Docker deployment | docker/, docker-compose.yml | Isolated services, non-root app, named volumes | Docker build/run required | No Docker runtime evidence | Implemented but not fully verified | Docker unavailable here |
 | English/Nepali and appearance | frontend/src/i18n.ts, style.css | Locale resources; Light/Dark/System | Locale parity unit test | Frontend tests | Partially implemented | Not all prose localized; fluent review outstanding |
 | Accessibility/PWA/QR | frontend/ | Semantic forms and responsive UI | Browser testing scope varies | docs/EVIDENCE.md | Partially implemented | No full WCAG audit; see current feature omissions |
-| Public repository | Git remote origin | Owner-authorized tuashar0506/KhataSeal destination | gh auth / git push required | Local Git only | Not implemented | Authentication unavailable; no successful push claimed |
+| Public repository | https://github.com/tuashar0506/KhataSeal | Owner-authorized publication | Successful git push and matching local/remote main | docs/EVIDENCE.md publication update | Implemented and verified | Publication does not establish CI success or production readiness |
