@@ -16,8 +16,10 @@ Children should use guardian-assisted educational demonstrations only.
    using proof of possession.
 3. Download an encrypted backup. Keep its passphrase separately. Losing every
    valid encryption key and backup makes historical contents unrecoverable.
-4. Shopkeeper: create a shop, then invite the fictional customer's email.
-   Customer: explicitly accept the connection.
+4. Shopkeeper: create a shop, then share an invitation link or its QR code.
+   Customer: sign in, review the shop and explicitly confirm the connection.
+   The existing email invitation flow is also available; the customer accepts
+   the pending connection.
 5. Shopkeeper: choose the accepted ledger and propose a credit entry. Check the
    amount, transaction type and description. Unlock your key store to sign.
 6. Customer: open the pending entry, unlock and decrypt it, review the actual
@@ -30,6 +32,32 @@ Children should use guardian-assisted educational demonstrations only.
 Amounts are stored in integer paisa. UI locale or appearance must not change
 signed bytes. Use the language selector and Light, Dark or System preference.
 Nepali translations require fluent-speaker review before claiming completeness.
+
+## Your profile
+
+Both shopkeepers and customers can open their profile to see their display
+name, sign-in email and account role. Edit and save the display name there.
+Email and role are read-only; this is not an email-change or account-recovery
+workflow. A profile name is user-supplied metadata, not verified legal identity.
+
+## Connect with a link or QR code
+
+The shopkeeper chooses a shop and generates an invitation. The QR code and
+copyable link represent the **same invitation**, not two separate connections.
+Share it directly with the intended customer: it is single-use, available to
+the first customer who confirms, and expires after 24 hours if unused.
+
+Opening or scanning a link does not accept it. The customer signs in or creates
+an account, reviews the shop and owner names, then explicitly confirms. A
+shopkeeper account cannot accept a customer invitation. If the relationship
+already exists, the existing ledger is retained rather than replaced.
+
+The link carries an opaque invitation token in its URL fragment, not an email
+address or password. Treat the link as sensitive: fragments can remain in
+browser history and screenshots. Keep the link open while signing in; refreshing
+the invitation URL restores the invitation screen, not automatic acceptance.
+Generate a new invitation for another customer. Shop and owner names are account
+metadata, not an independent certificate of identity.
 
 ## Interpret verification carefully
 

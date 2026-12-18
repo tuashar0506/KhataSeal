@@ -34,6 +34,17 @@ The root key is outside the runtime CA directory, but should additionally be
 copied to encrypted offline storage and removed from the online host after
 testing a recovery procedure. Preserve the passphrase separately.
 
+When upgrading an existing installation for profile and QR/link invitations,
+apply the additive database migration before restarting the API:
+
+```sh
+set -a; . ./.env; set +a
+PYTHONPATH=backend uv run alembic -c backend/alembic.ini upgrade head
+```
+
+Back up the existing database first. Do not reinitialize the CA, delete device
+keys or recreate an existing database to add the invitation table.
+
 ### Connection errors and LAN development
 
 Both the API and the frontend must be running. A stopped server can produce a

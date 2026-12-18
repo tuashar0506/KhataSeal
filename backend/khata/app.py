@@ -13,11 +13,11 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.asymmetric import padding
 from fastapi import FastAPI, HTTPException, Request, Response, Depends
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select, delete, update, or_
 from sqlalchemy.exc import IntegrityError
 
-from .database import Account, Session, Shop, Connection, Transaction, Certificate, Challenge, SecurityEvent, database
+from .database import Account, Session, Shop, Connection, ConnectionInvitation, Transaction, Certificate, Challenge, SecurityEvent, database
 
 
 class Strict(BaseModel):
@@ -34,6 +34,19 @@ class Register(Strict):
 class Login(Strict):
     email: str = Field(max_length=254)
     password: str = Field(max_length=256)
+
+
+class Profile(Strict):
+    display_name: str = Field(min_length=1, max_length=100)
+
+    @field_validator("display_name", mode="before")
+    @classmethod
+    def trim_name(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+
+class InvitationToken(Strict):
+    token: str = Field(min_length=1, max_length=256)
 
 
 class Name(Strict):
@@ -189,6 +202,12 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
         response.delete_cookie("khata_csrf", path="/")
         return {"status": "logged out"}
 
+    @app.patch("/api/auth/me")
+    def edit_me(body: Profile, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
+        a.display_name = body.display_name
+        session.flush()
+        return user(a)
+
     @app.get("/api/auth/sessions")
     def sessions(a=Depends(current, scope="function"), session=Depends(db, scope="function")):
         return [{"id": s.id, "expires_at": s.expires_at} for s in session.scalars(select(Session).where(Session.account_id == a.id))]
@@ -218,14 +237,92 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
 
     @app.post("/api/connections", status_code=201)
     def connect(body: Connect, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
+        if a.role != "shopkeeper":
+            raise HTTPException(403, "shopkeeper required")
         s = session.get(Shop, body.shop_id)
         customer = session.scalar(select(Account).where(Account.email == body.customer_email.lower(), Account.role == "customer"))
         if not s or s.owner_id != a.id:
             raise HTTPException(404, "shop not found")
         if not customer:
             raise HTTPException(404, "customer not found")
+        # Serialize pair creation with invitation redemption on both supported DBs.
+        session.execute(update(Shop).where(Shop.id == s.id).values(name=Shop.name))
+        existing = session.scalar(select(Connection).where(Connection.shop_id == s.id, Connection.customer_id == customer.id))
+        if existing:
+            raise HTTPException(409, f"connection already {existing.state}")
         c = Connection(shop_id=s.id, shopkeeper_id=a.id, customer_id=customer.id)
         session.add(c)
+        session.flush()
+        return connection_view(c)
+
+    @app.post("/api/shops/{shop_id}/invitations", status_code=201)
+    def invite(shop_id: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
+        if a.role != "shopkeeper":
+            raise HTTPException(403, "shopkeeper required")
+        s = session.get(Shop, shop_id)
+        if not s or s.owner_id != a.id:
+            raise HTTPException(404, "shop not found")
+        token = secrets.token_urlsafe(32)
+        invitation = ConnectionInvitation(shop_id=s.id, created_by=a.id,
+            token_hash=hashlib.sha256(token.encode()).hexdigest(), expires_at=int(time.time()) + 86400)
+        session.add(invitation)
+        session.flush()
+        return {"token": token, "expires_at": invitation.expires_at,
+                "shop": {"id": s.id, "name": s.name}, "owner": {"display_name": a.display_name}}
+
+    def find_invitation(body, a, session):
+        if a.role != "customer":
+            raise HTTPException(403, "customer required")
+        invitation = session.scalar(select(ConnectionInvitation).where(
+            ConnectionInvitation.token_hash == hashlib.sha256(body.token.encode()).hexdigest()).execution_options(populate_existing=True))
+        if not invitation:
+            raise HTTPException(404, "invitation not found")
+        if invitation.used_by and invitation.used_by != a.id:
+            raise HTTPException(409, "invitation unavailable")
+        if not invitation.used_by and invitation.expires_at <= int(time.time()):
+            raise HTTPException(410, "invitation expired")
+        return invitation
+
+    def pair(invitation, a, session):
+        return session.scalar(select(Connection).where(Connection.shop_id == invitation.shop_id,
+            Connection.customer_id == a.id).execution_options(populate_existing=True))
+
+    @app.post("/api/connection-invitations/preview")
+    def preview_invitation(body: InvitationToken, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
+        invitation = find_invitation(body, a, session)
+        s = session.get(Shop, invitation.shop_id)
+        owner = session.get(Account, s.owner_id)
+        c = pair(invitation, a, session)
+        result = {"shop": {"id": s.id, "name": s.name}, "owner": {"display_name": owner.display_name},
+                  "expires_at": invitation.expires_at, "status": "already_connected" if c and c.state == "accepted" else "available"}
+        if c and c.state == "accepted":
+            result["connection_id"] = c.id
+        return result
+
+    @app.post("/api/connection-invitations/accept")
+    def accept_invitation(body: InvitationToken, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
+        invitation = find_invitation(body, a, session)
+        if invitation.used_by == a.id:
+            return connection_view(pair(invitation, a, session))
+        now = int(time.time())
+        consumed = session.execute(update(ConnectionInvitation).where(
+            ConnectionInvitation.id == invitation.id, ConnectionInvitation.used_by.is_(None),
+            ConnectionInvitation.expires_at > now).values(used_by=a.id, used_at=now))
+        if consumed.rowcount != 1:
+            invitation = find_invitation(body, a, session)
+            if invitation.used_by == a.id:
+                return connection_view(pair(invitation, a, session))
+            raise HTTPException(409, "invitation unavailable")
+        session.execute(update(Shop).where(Shop.id == invitation.shop_id).values(name=Shop.name))
+        c = pair(invitation, a, session)
+        if not c:
+            s = session.get(Shop, invitation.shop_id)
+            c = Connection(shop_id=s.id, shopkeeper_id=s.owner_id, customer_id=a.id, state="accepted")
+            session.add(c)
+        else:
+            c.state = "accepted"
+        session.flush()
+        invitation.connection_id = c.id
         session.flush()
         return connection_view(c)
 

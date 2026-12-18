@@ -5,8 +5,17 @@ describe('English and Nepali interface parity',()=>{
  it('has the same translation keys for both languages',()=>{
   expect(Object.keys(resources.en.translation).sort()).toEqual(Object.keys(resources.ne.translation).sort())
  })
- it('provides every bill and recent-activity label in both locales',()=>{
+  it('provides every bill and recent-activity label in both locales',()=>{
   const required=['privateEntry','encryptedEntry','openBill','closeBill','downloadReceipt','verifiedReceipt','verifiedBalances','shopUnavailable','untitledEntry','entryAmount','balanceBefore','balanceAfter','reference','sequence','billDisclaimer','technicalDetails','billShopMetadataNote','recordHash','signatureStatus','signaturesVerified','close','noActivityYet','connectForActivity']
+  for(const locale of ['en','ne'] as const){
+   for(const key of required){
+    expect(resources[locale].translation[key as keyof typeof resources.en.translation],`${locale}.${key}`).toEqual(expect.any(String))
+    expect(resources[locale].translation[key as keyof typeof resources.en.translation].trim(),`${locale}.${key}`).not.toBe('')
+   }
+  }
+  })
+ it('provides profile and connection-invitation labels in both locales',()=>{
+  const required=['profileTitle','profileSubtitle','profileName','profileNameHint','profileEmail','profileEmailHint','profileNameError','profileSaved','saveProfile','profile','retry','inviteLinkTitle','inviteSignInHelp','inviteCancel','inviteInvalid','inviteExpired','inviteUsed','inviteCustomerOnly','inviteOwner','invitePreviewCaution','inviteAlreadyConnected','inviteConfirm','inviteConnected','inviteCreateHelp','inviteGenerate','inviteGenerateAnother','inviteQrAlt','inviteBearerNotice','inviteShareLink','inviteCopy','inviteCopied','inviteCopyFallback','inviteOpen','createShopBeforeInvite','connectByEmail','emailInviteHelp','acceptConnection']
   for(const locale of ['en','ne'] as const){
    for(const key of required){
     expect(resources[locale].translation[key as keyof typeof resources.en.translation],`${locale}.${key}`).toEqual(expect.any(String))

@@ -1,5 +1,6 @@
 """Portable persistence; ledger compare-and-swap is the serialization point."""
 import uuid
+import time
 from sqlalchemy import create_engine, String, Integer, Text, ForeignKey, UniqueConstraint, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -46,6 +47,19 @@ class Connection(Base):
     state: Mapped[str] = mapped_column(String(20), default="pending")
     sequence: Mapped[int] = mapped_column(Integer, default=0)
     head_hash: Mapped[str] = mapped_column(String(64), default="0" * 64)
+
+
+class ConnectionInvitation(Base):
+    __tablename__ = "connection_invitations"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    shop_id: Mapped[str] = mapped_column(ForeignKey("shops.id"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    created_by: Mapped[str] = mapped_column(ForeignKey("accounts.id"))
+    created_at: Mapped[int] = mapped_column(Integer, default=lambda: int(time.time()))
+    expires_at: Mapped[int] = mapped_column(Integer)
+    used_by: Mapped[str | None] = mapped_column(ForeignKey("accounts.id"))
+    connection_id: Mapped[str | None] = mapped_column(ForeignKey("connections.id"))
+    used_at: Mapped[int | None] = mapped_column(Integer)
 
 
 class Transaction(Base):
