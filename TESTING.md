@@ -41,6 +41,29 @@ substitution, signature/ciphertext tampering, stale CRLs and ledger consistency.
 TypeScript runs during build. Locale key parity does not establish translation
 quality or complete localization.
 
+### Session and invitation UI regressions
+
+With Playwright and Chromium available in a separate tool environment, start a
+loopback Vite instance in one terminal:
+
+```sh
+cd frontend && bun run dev --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Then, from the repository root:
+
+```sh
+uv run --no-project --with playwright python frontend/tests/browser-regressions.py
+```
+
+Use `--browser /path/to/chromium` for an existing browser installation and
+`--output /path/to/evidence` to retain screenshots and the JSON report. This
+script uses mocked API responses to check three deterministic UI scenarios:
+invalidating a pending invitation preview, signing out after a server session
+expires, and receiving an old session-check failure after a successful sign-in.
+It creates no server accounts and is not an end-to-end authentication or
+cryptographic verification test.
+
 ## Real Chromium workflow
 
 Start the local app using DEPLOYMENT.md. Install Playwright in a separate tool
