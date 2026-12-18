@@ -5,6 +5,15 @@ describe('English and Nepali interface parity',()=>{
  it('has the same translation keys for both languages',()=>{
   expect(Object.keys(resources.en.translation).sort()).toEqual(Object.keys(resources.ne.translation).sort())
  })
+ it('provides every bill and recent-activity label in both locales',()=>{
+  const required=['privateEntry','encryptedEntry','openBill','closeBill','downloadReceipt','verifiedReceipt','verifiedBalances','shopUnavailable','untitledEntry','entryAmount','balanceBefore','balanceAfter','reference','sequence','billDisclaimer','technicalDetails','billShopMetadataNote','recordHash','signatureStatus','signaturesVerified','close','noActivityYet','connectForActivity']
+  for(const locale of ['en','ne'] as const){
+   for(const key of required){
+    expect(resources[locale].translation[key as keyof typeof resources.en.translation],`${locale}.${key}`).toEqual(expect.any(String))
+    expect(resources[locale].translation[key as keyof typeof resources.en.translation].trim(),`${locale}.${key}`).not.toBe('')
+   }
+  }
+ })
 })
 describe('locale reload initialization',()=>{
  it('restores stored Nepali before rendering and keeps html lang in sync',async()=>{

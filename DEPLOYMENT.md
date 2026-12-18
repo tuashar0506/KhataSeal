@@ -34,6 +34,32 @@ The root key is outside the runtime CA directory, but should additionally be
 copied to encrypted offline storage and removed from the online host after
 testing a recovery procedure. Preserve the passphrase separately.
 
+### Connection errors and LAN development
+
+Both the API and the frontend must be running. A stopped server can produce a
+browser “NetworkError”; restarting only the frontend does not restore the API.
+Check the frontend URL and `/api/auth/me` through the same frontend origin.
+An HTTP 401 from that endpoint is expected before sign-in and confirms that the
+API is reachable.
+
+For deliberate LAN UI testing, start Vite with `bun run dev --host 0.0.0.0`.
+Open the machine's actual address, for example `http://192.168.1.10:5173`, not
+`http://0.0.0.0:5173`. Set `KHATA_ORIGIN` in your local, untracked `.env` to that
+**exact** browser origin and restart the API after changing it. Do not remove
+origin validation, use a wildcard, or rewrite the browser's Origin header.
+
+Plain HTTP on a LAN address is **not a secure context**. It cannot support the
+device-key and receipt-verification workflows, even when sign-in succeeds.
+Use the HTTPS deployment below, with a certificate trusted by each client,
+before using those features across devices. Do not enter real passwords or
+financial data over LAN HTTP.
+
+Interactive development processes stop when their terminals or execution host
+stop. On Linux with a user systemd manager, services may instead be launched
+with `systemd-run --user` and a repository working directory; inspect them with
+`systemctl --user status` and `journalctl --user`. Transient services are not a
+boot-time deployment and do not replace the HTTPS configuration.
+
 ## Docker Compose / HTTPS
 
 Docker Engine with Compose plugin is required.

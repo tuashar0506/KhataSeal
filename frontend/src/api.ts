@@ -1,9 +1,25 @@
+export class ApiError extends Error {
+  constructor(message:string, readonly status?:number, options?:ErrorOptions) {
+    super(message,options)
+    this.name='ApiError'
+  }
+}
+
 export async function api<T=any>(path:string, init:RequestInit={}):Promise<T>{
   const csrf=document.cookie.split('; ').find(x=>x.startsWith('khata_csrf='))?.split('=').slice(1).join('=')
   const headers=new Headers(init.headers); if(init.body) headers.set('Content-Type','application/json')
   if(csrf&&init.method&&init.method!=='GET') headers.set('X-CSRF-Token',decodeURIComponent(csrf))
-  const res=await fetch('/api'+path,{...init,headers,credentials:'same-origin'})
-  if(!res.ok){const body=await res.json().catch(()=>({}));throw new Error(body.detail||`Request failed (${res.status})`)}
+  let res:Response
+  try {
+    res=await fetch('/api'+path,{...init,headers,credentials:'same-origin'})
+  } catch(cause) {
+    throw new ApiError('Cannot reach the KhataSeal server. Check your connection and make sure the application is running, then try again.',undefined,{cause})
+  }
+  if(!res.ok){
+    const body=await res.json().catch(()=>({}))
+    const fallback=res.status>=500?`The KhataSeal server is temporarily unavailable (HTTP ${res.status}). Check that the API is running, then try again.`:`Request failed (${res.status})`
+    throw new ApiError(typeof body?.detail==='string'?body.detail:fallback,res.status)
+  }
   if(res.status===204)return undefined as T
   const body=await res.json()
   if(path==='/trust'){
