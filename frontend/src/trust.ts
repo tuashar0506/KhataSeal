@@ -4,7 +4,7 @@
  * Current validity only; issuer revocation and historical TSA validation are not supported.
  */
 import 'reflect-metadata'
-import {BasicConstraintsExtension, KeyUsagesExtension, X509Certificate, X509Crl} from '@peculiar/x509'
+import {BasicConstraintsExtension, ExtendedKeyUsageExtension, KeyUsagesExtension, X509Certificate, X509Crl} from '@peculiar/x509'
 import {digest, recordHash, uuid, validateEnvelope, verify} from './crypto'
 
 export type Trust = {root_certificate:string;issuing_certificate:string;crl:string}
@@ -19,8 +19,7 @@ function pinned(value:any,trust:Trust){
  for(const field of ['root_certificate','root'])if(value[field]!==undefined&&!sameCertificate(value[field],trust.root_certificate))throw new Error('Substituted root')
  if(value.issuing_certificate!==undefined&&!sameCertificate(value.issuing_certificate,trust.issuing_certificate))throw new Error('Substituted issuer')
 }
-function valid(cert:X509Certificate){
- const time=Date.now()
+function valid(cert:X509Certificate,time=Date.now()){
  if(!Number.isFinite(cert.notBefore.getTime())||!Number.isFinite(cert.notAfter.getTime())||time<cert.notBefore.getTime()||time>cert.notAfter.getTime())throw new Error('Certificate outside validity')
  if(cert.extensions.some(e=>e.critical&&!['2.5.29.19','2.5.29.15'].includes(e.type)))throw new Error('Unsupported critical certificate extension')
  if(new Set(cert.extensions.map(e=>e.type)).size!==cert.extensions.length)throw new Error('Duplicate certificate extension')
@@ -48,16 +47,17 @@ async function chain(trust:Trust){
  if(crl.extensions.some(e=>e.critical)||crl.entries.some(entry=>entry.extensions.some(e=>e.critical)))throw new Error('Unsupported critical CRL extension')
  return {issuer,issuerKey,crl}
 }
-async function leaf(pem:string,purpose:'signing'|'encryption',accountId:string,context:Awaited<ReturnType<typeof chain>>):Promise<Checked>{
+async function leaf(pem:string,purpose:'signing'|'encryption',accountId:string,context:Awaited<ReturnType<typeof chain>>,signedAt?:number):Promise<Checked>{
  uuid(accountId)
- const certificate=new X509Certificate(pem);valid(certificate)
+ const certificate=new X509Certificate(pem);valid(certificate,signedAt)
  const bc=certificate.getExtension(BasicConstraintsExtension),ku=certificate.getExtension(KeyUsagesExtension)
  if(!bc||bc.ca||ku?.usages!==(purpose==='signing'?1:4))throw new Error('Wrong certificate usage')
  const binding=certificate.getExtension(accountOID)
  if(!binding||new TextDecoder('utf-8',{fatal:true}).decode(binding.value)!==accountId)throw new Error('Certificate account mismatch')
  if(certificate.issuer!==context.issuer.subject||!await certificate.verify({publicKey:context.issuerKey},crypto))throw new Error('Invalid leaf signature')
  const serial=certSerial(certificate)
- if(context.crl.entries.some(entry=>BigInt(`0x${entry.serialNumber}`).toString()===serial))throw new Error('Revoked certificate')
+ // Revocation after a proven signing time does not erase the earlier signature.
+ if(context.crl.entries.some(entry=>BigInt(`0x${entry.serialNumber}`).toString()===serial&&(signedAt===undefined||entry.revocationDate.getTime()<signedAt)))throw new Error('Revoked certificate')
  const key=purpose==='signing'?await signingKey(certificate):await certificate.publicKey.export({name:'RSA-OAEP',hash:'SHA-256'},['encrypt'],crypto)
  if(purpose==='encryption'){
   const a=key.algorithm as RsaHashedKeyAlgorithm
@@ -72,17 +72,35 @@ export async function validateDirectory(directory:any,trust:Trust,accountId:stri
  return {signing:await leaf(directory.signing_certificate,'signing',accountId,context),
          encryption:await leaf(directory.encryption_certificate,'encryption',accountId,context)}
 }
+/** Returns the signing time (ms) proven by the platform timestamp key. Not an independent authority. */
+async function timestampTime(token:any,hash:string,context:Awaited<ReturnType<typeof chain>>){
+ if(!Number.isSafeInteger(token?.time))throw new Error('Invalid timestamp')
+ const time=token.time*1000,certificate=new X509Certificate(token.certificate)
+ if(time>Date.now()+60000)throw new Error('Timestamp in the future')
+ valid(certificate,time)
+ if(!certificate.getExtension(ExtendedKeyUsageExtension)?.usages.includes('1.3.6.1.5.5.7.3.8'))throw new Error('Not a timestamp certificate')
+ if(certificate.issuer!==context.issuer.subject||!await certificate.verify({publicKey:context.issuerKey,signatureOnly:true},crypto))throw new Error('Invalid timestamp certificate')
+ const serial=certSerial(certificate)
+ if(context.crl.entries.some(entry=>BigInt(`0x${entry.serialNumber}`).toString()===serial))throw new Error('Revoked timestamp certificate')
+ if(!await verify(await signingKey(certificate),{domain:'KhataSeal.timestamp',version:1,record_hash:hash,time:token.time},token.signature))throw new Error('Invalid timestamp signature')
+ return time
+}
 export async function verifyReceipt(receipt:any,trust:Trust){
  if(receipt.version!==1)throw new Error('Invalid receipt version')
  pinned(receipt,trust);const envelope=validateEnvelope(receipt.envelope),context=await chain(trust)
+ const hash=await recordHash(envelope,receipt.signatures)
+ if(hash!==receipt.record_hash)throw new Error('Record hash mismatch')
+ let signedAt:number|undefined
+ if(receipt.timestamp!==undefined){
+  signedAt=await timestampTime(receipt.timestamp,hash,context)
+  if(receipt.timestamp.time<envelope.created_at-60||receipt.timestamp.time>envelope.expires_at)throw new Error('Timestamp outside entry lifetime')
+ }
  for(const party of ['shopkeeper','customer']){
-  const signing=await leaf(receipt.certificates[party],'signing',envelope[`${party}_id`],context)
-  const encryption=await leaf(receipt.encryption_certificates[party],'encryption',envelope[`${party}_id`],context)
+  const signing=await leaf(receipt.certificates[party],'signing',envelope[`${party}_id`],context,signedAt)
+  const encryption=await leaf(receipt.encryption_certificates[party],'encryption',envelope[`${party}_id`],context,signedAt)
   if(signing.serial!==envelope.signing_certificates[party]||encryption.serial!==envelope.encryption_certificates[party])throw new Error('Certificate serial mismatch')
   if(!await verify(signing.key,envelope,receipt.signatures[party]))throw new Error('Invalid participant signature')
  }
- const hash=await recordHash(envelope,receipt.signatures)
- if(hash!==receipt.record_hash)throw new Error('Record hash mismatch')
  return hash
 }
 export async function verifyLedger(receipts:any[],trust:Trust,expected:{ledgerId:string;sequence:number;headHash:string}){

@@ -9,9 +9,9 @@ from pathlib import Path
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.x509.oid import NameOID, ObjectIdentifier
+from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID, ObjectIdentifier
 
-from .crypto import require_encryption_key, require_signing_key
+from .crypto import canonicalize, require_encryption_key, require_signing_key, sign, verify_signature
 
 ACCOUNT_OID = ObjectIdentifier("1.3.6.1.4.1.57264.1.1")
 
@@ -80,13 +80,19 @@ def valid_time(cert, at):
         raise ValueError("certificate outside validity interval")
 
 
-def validate_certificate(certificate_pem, root_pem, issuing_pem, crl_pem, *, purpose, account_id=None, serial=None, at=None):
-    """Validate against caller-supplied TRUSTED root, never a receipt root."""
+def validate_certificate(certificate_pem, root_pem, issuing_pem, crl_pem, *, purpose, account_id=None, serial=None, at=None,
+                         signed_at=None):
+    """Validate against caller-supplied TRUSTED root, never a receipt root.
+
+    signed_at must come from a verified timestamp (see verify_timestamp). The leaf
+    is then judged at that moment, so later expiry or revocation does not erase
+    history. CA certificates and the CRL itself must still be current.
+    """
     at = at or now()
     root, issuer, leaf = [x509.load_pem_x509_certificate(v.encode() if isinstance(v, str) else v)
                           for v in (root_pem, issuing_pem, certificate_pem)]
     for cert in (root, issuer, leaf):
-        valid_time(cert, at)
+        valid_time(cert, signed_at if signed_at and cert is leaf else at)
         for extension in cert.extensions:
             if extension.critical and extension.oid not in (
                 x509.ExtensionOID.BASIC_CONSTRAINTS, x509.ExtensionOID.KEY_USAGE
@@ -131,9 +137,49 @@ def validate_certificate(certificate_pem, root_pem, issuing_pem, crl_pem, *, pur
         raise ValueError("untrusted CRL")
     if crl.next_update_utc is None or not crl.last_update_utc <= at <= crl.next_update_utc:
         raise ValueError("stale CRL")
-    if crl.get_revoked_certificate_by_serial_number(leaf.serial_number) is not None:
+    revoked = crl.get_revoked_certificate_by_serial_number(leaf.serial_number)
+    # Same-second revocation is accepted: the database serialises it after finalisation.
+    if revoked is not None and (signed_at is None or revoked.revocation_date_utc < signed_at):
         raise ValueError("revoked certificate")
     return leaf
+
+
+def timestamp_statement(record_hash, time):
+    return canonicalize({"domain": "KhataSeal.timestamp", "version": 1, "record_hash": record_hash, "time": time})
+
+
+def verify_timestamp(token, record_hash, root_pem, issuing_pem, crl_pem):
+    """Return the signing time proven by a token from the platform timestamp key.
+
+    This is not an independent authority: whoever holds that key can backdate.
+    """
+    root, issuer, leaf = [x509.load_pem_x509_certificate(v.encode())
+                          for v in (root_pem, issuing_pem, token["certificate"])]
+    moment = token["time"]
+    if type(moment) is not int:
+        raise ValueError("invalid timestamp")
+    signed_at = datetime.fromtimestamp(moment, timezone.utc)
+    if signed_at > now() + timedelta(seconds=60):
+        raise ValueError("timestamp in the future")
+    verify_issued(root, root)
+    verify_issued(issuer, root)
+    verify_issued(leaf, issuer)
+    for cert in (root, issuer):
+        valid_time(cert, now())
+    valid_time(leaf, signed_at)
+    purposes = leaf.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value
+    if ExtendedKeyUsageOID.TIME_STAMPING not in purposes:
+        raise ValueError("not a timestamp certificate")
+    crl = x509.load_pem_x509_crl(crl_pem.encode())
+    if crl.issuer != issuer.subject or not crl.is_signature_valid(issuer.public_key()):
+        raise ValueError("untrusted CRL")
+    if crl.next_update_utc is None or not crl.last_update_utc <= now() <= crl.next_update_utc:
+        raise ValueError("stale CRL")
+    # A revoked timestamp key invalidates every token it ever signed.
+    if crl.get_revoked_certificate_by_serial_number(leaf.serial_number) is not None:
+        raise ValueError("revoked timestamp certificate")
+    verify_signature(leaf.public_key(), token["signature"], timestamp_statement(record_hash, moment))
+    return signed_at
 
 
 class PKI:
@@ -149,6 +195,32 @@ class PKI:
         self.key = loaded_key
         if self.key.public_key().public_numbers() != issuer_key.public_numbers():
             raise ValueError("issuing key mismatch")
+        self._password = password
+
+    def _timestamp_key(self):
+        """Load, or create once, a key that is only ever used for timestamps."""
+        key_path, cert_path = self.state / "timestamp-key.pem", self.state / "timestamp.pem"
+        with self._crl_lock():
+            if not cert_path.exists():
+                key = ec.generate_private_key(ec.SECP256R1())
+                name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "KhataSeal timestamp service")])
+                cert = (x509.CertificateBuilder().subject_name(name).issuer_name(self.issuer.subject)
+                        .public_key(key.public_key()).serial_number(x509.random_serial_number())
+                        .not_valid_before(now() - timedelta(minutes=1)).not_valid_after(now() + timedelta(days=1825))
+                        .add_extension(x509.BasicConstraints(False, None), True)
+                        .add_extension(usage(signing=True), True)
+                        .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.TIME_STAMPING]), False)
+                        .sign(self.key, hashes.SHA256()))
+                key_path.unlink(missing_ok=True)
+                write_secret(key_path, key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                                         serialization.BestAvailableEncryption(self._password)))
+                cert_path.write_text(pem(cert))
+            return serialization.load_pem_private_key(key_path.read_bytes(), self._password), cert_path.read_text()
+
+    def timestamp(self, record_hash, time):
+        key, certificate_pem = self._timestamp_key()
+        return {"time": time, "signature": sign(key, timestamp_statement(record_hash, time)),
+                "certificate": certificate_pem}
 
     def issue_pair(self, account_id, signing_spki: bytes, encryption_spki: bytes):
         from .schemas import canonical_uuid

@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from khata.crypto import canonicalize, transaction_hash, verify_signature
-from khata.pki import validate_certificate
+from khata.pki import validate_certificate, verify_timestamp
 from khata.schemas import Checkpoint, Envelope, Signatures
 
 
@@ -55,6 +55,15 @@ def verify_receipt(receipt, trusted_root, issuer, crl):
             raise ValueError("substituted root")
     envelope = Envelope.model_validate(receipt["envelope"])
     signatures = Signatures.model_validate(receipt["signatures"])
+    digest = transaction_hash(envelope, signatures)
+    if receipt["record_hash"] != digest:
+        raise ValueError("record hash mismatch")
+    # Without a token, fall back to the strict current-status check.
+    signed_at = None
+    if "timestamp" in receipt:
+        signed_at = verify_timestamp(receipt["timestamp"], digest, trusted_root, issuer, crl)
+        if not envelope.created_at - 60 <= receipt["timestamp"]["time"] <= envelope.expires_at:
+            raise ValueError("timestamp outside entry lifetime")
     for party in ("shopkeeper", "customer"):
         for purpose, field, refs in (
             ("signing", "certificates", envelope.signing_certificates),
@@ -62,12 +71,9 @@ def verify_receipt(receipt, trusted_root, issuer, crl):
         ):
             cert = validate_certificate(
                 receipt[field][party], trusted_root, issuer, crl, purpose=purpose,
-                account_id=getattr(envelope, party + "_id"), serial=getattr(refs, party))
+                account_id=getattr(envelope, party + "_id"), serial=getattr(refs, party), signed_at=signed_at)
             if purpose == "signing":
                 verify_signature(cert.public_key(), getattr(signatures, party), canonicalize(envelope))
-    digest = transaction_hash(envelope, signatures)
-    if receipt["record_hash"] != digest:
-        raise ValueError("record hash mismatch")
     return digest
 
 
@@ -94,8 +100,8 @@ def main():
     except Exception as exc:
         print(f"INVALID: {exc}", file=sys.stderr)
         return 1
-    print(f"VALID signatures, chain and current revocation status: {digest}")
-    print("Not proof of plaintext, ledger completeness, historical signing time or independent TSA.")
+    print(f"VALID signatures, chain and certificate status: {digest}")
+    print("Not proof of plaintext, ledger completeness, or independently attested time.")
     return 0
 
 

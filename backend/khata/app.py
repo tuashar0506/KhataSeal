@@ -464,6 +464,7 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
                    "encryption_certificates": {r: certs["encryption", r].pem for r in sigs},
                    "issuing_certificate": ca().issuing_certificate,
                    "finalization": {"recorded_at": int(time.time()), "type": "server-record", "independent_timestamp": False}}
+        receipt["timestamp"] = ca().timestamp(record_hash, receipt["finalization"]["recorded_at"])
         changed = session.execute(update(Transaction).where(Transaction.id == t.id, Transaction.state == "pending").values(state="approved", customer_signature=body.signature, receipt=json.dumps(receipt), final_sequence=e["sequence"]))
         if changed.rowcount != 1:
             raise HTTPException(409, "not pending")
@@ -551,7 +552,13 @@ def create_app(database_url=None, pki=None, secure_cookies=None):
 
     @app.get("/api/directory/{aid}")
     def directory(aid: str, a=Depends(current, scope="function"), session=Depends(db, scope="function")):
-        other = session.get(Account, aid)
+        # Only yourself or a party to an accepted ledger. Same 404 for strangers and
+        # unknown IDs, so the endpoint cannot be used to discover accounts.
+        linked = aid == a.id or session.scalar(select(Connection.id).where(
+            Connection.state == "accepted",
+            or_((Connection.shopkeeper_id == a.id) & (Connection.customer_id == aid),
+                (Connection.customer_id == a.id) & (Connection.shopkeeper_id == aid))))
+        other = session.get(Account, aid) if linked else None
         if not other:
             raise HTTPException(404, "account not found")
         certs = list(session.scalars(select(Certificate).where(Certificate.account_id == aid, Certificate.revoked == 0)))

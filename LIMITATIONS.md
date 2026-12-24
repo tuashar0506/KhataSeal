@@ -19,10 +19,12 @@ production-ready, legally certified or a bank/payment service.
   Client business rules and full-chain verification are essential.
 - The hash chain is tamper-evident, not an immutable database. Tail deletion needs
   independently retained heads/checkpoints. All independent evidence can be lost.
-- No independent timestamp authority is integrated. Server recorded-at fields
-  are not signed proof of historical signing time.
-- Revoked/expired certificates are not automatically accepted as historically
-  trustworthy. Offline verification can fail closed when CRLs are stale.
+- Receipts carry a timestamp signed by a platform key, so later expiry or
+  revocation of a participant certificate does not invalidate them. This is not an
+  independent timestamp authority: whoever holds that key could backdate, and a
+  participant key stolen before it is revoked can produce validly timestamped entries.
+- Receipts without a timestamp are still judged on current certificate status.
+  A current CRL and unexpired CA certificates are always required.
 - TLS ephemeral exchange protects network sessions, not long-term RSA archives.
 - Signed agreement does not prove cash transfer, delivery or repair quality.
 

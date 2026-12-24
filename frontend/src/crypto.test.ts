@@ -66,3 +66,16 @@ print(json.dumps(decrypt_payload(value['envelope'],'customer',key).model_dump())
   await expect(decryptStore({...box,iterations:1},'long test password')).rejects.toThrow()
  })
 })
+
+import {encryptStore as sealStore,decryptStore as openStore,b64url as encode} from './crypto'
+import {test as legacyTest,expect as check} from 'vitest'
+legacyTest('new key stores use 600k iterations and legacy 310k stores still open',async()=>{
+  const password='long test password',enc=new TextEncoder() // pragma: allowlist secret
+  check((await sealStore({a:1},password)).iterations).toBe(600000)
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
+  const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey'])
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt'])
+  const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode('{"a":1}'))
+  const box={version:1,kdf:'PBKDF2-SHA256',iterations:310000,salt:encode(salt.buffer),iv:encode(iv.buffer),ciphertext:encode(ciphertext)}
+  check(await openStore(box,password)).toEqual({a:1})
+},20000)

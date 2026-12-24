@@ -21,18 +21,20 @@ function rsa3072(key:CryptoKey){const a=key.algorithm as RsaHashedKeyAlgorithm;i
 export async function sign(privateKey:CryptoKey,data:Json){p256(privateKey);return b64url(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},privateKey,enc.encode(canonical(data))))}
 export async function verify(publicKey:CryptoKey,data:Json,sig:string){p256(publicKey);return crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},publicKey,unb64(sig,64,64),enc.encode(canonical(data)))}
 export async function makeKeys(){return {signing:await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),encryption:await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt'])}}
+// OWASP guidance for PBKDF2-SHA256. 310,000 is still read so existing key stores open.
+const KDF_ITERATIONS=600000,LEGACY_ITERATIONS=310000
 export async function encryptStore(data:Json,password:string){
   if(password.length<10) throw new Error('Use at least 10 characters for your key-store passphrase.')
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12))
   const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey'])
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt'])
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:KDF_ITERATIONS,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt'])
   const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(data)))
-  return {version:1,kdf:'PBKDF2-SHA256',iterations:310000,salt:b64url(salt.buffer),iv:b64url(iv.buffer),ciphertext:b64url(ciphertext)}
+  return {version:1,kdf:'PBKDF2-SHA256',iterations:KDF_ITERATIONS,salt:b64url(salt.buffer),iv:b64url(iv.buffer),ciphertext:b64url(ciphertext)}
 }
 export async function decryptStore(box:{version:number;kdf:string;iterations:number;salt:string;iv:string;ciphertext:string},password:string){
    exact(box,['version','kdf','iterations','salt','iv','ciphertext'])
    unb64(box.salt,16,16);unb64(box.iv,12,12);unb64(box.ciphertext,16,1048576)
-  if(box.version!==1||box.kdf!=='PBKDF2-SHA256'||box.iterations!==310000) throw new Error('Unsupported key-store format.')
+  if(box.version!==1||box.kdf!=='PBKDF2-SHA256'||(box.iterations!==KDF_ITERATIONS&&box.iterations!==LEGACY_ITERATIONS)) throw new Error('Unsupported key-store format.')
   const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey'])
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(box.salt),iterations:box.iterations,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt'])
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},key,unb64(box.ciphertext))))
